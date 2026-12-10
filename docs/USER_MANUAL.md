@@ -40,7 +40,7 @@ Every key also has an on-screen button.
 | "Front under 30 cm" | Forward refused | Reverse or turn |
 | "LED OFF: image dark, AI paused" | LED off | Press L |
 | "AI: TEST DETECTOR" | Dummy AI, scores are not real | Do not trust alerts |
-| "AI: no model loaded" | No model file | Copy `model/` to the Pi |
+| "AI: no model loaded" | No model file | Copy `model/` to the Pi, restart `kashimo-ai` |
 | Whole panel grey, values struck through | Pi disconnected, values are old | Check Wi-Fi, power |
 | `--` with no strike-through | No data received yet | Wait |
 
