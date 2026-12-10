@@ -4,6 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions are Git tags.
 
 ## [Unreleased]
 ### Added
+- K11 AI plug-in: dummy and ONNX detectors, skip gates, 3-in-a-row and cooldown rules, worker that posts ALERT_DEFECT, `--image` check, model card for the 5-class prototype classifier. Run on a PC only.
 - K09 controller: 50 ms loop, 100 Hz IMU loop, watchdog 500 ms, WebSocket server (aiohttp), TELEMETRY 10 Hz, EVENTs in SQLite with SYNC replay, `/alerts/` and internal endpoints for the AI worker, simulated robot in mock mode.
 - K15 dashboard map (path, slab ticks, pins, distance to the hole) and alert log with picture viewer.
 - K14b dashboard: Show file button (opens the folder of the newest photo or screenshot) and a screenshot of the dashboard page only, not the whole screen. Needs browser zoom at 100 %.

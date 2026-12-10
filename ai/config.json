@@ -1,0 +1,13 @@
+{
+  "name": "effnetb0-5class",
+  "input_size": [224, 224],
+  "mean": [0.485, 0.456, 0.406],
+  "std": [0.229, 0.224, 0.225],
+  "roi": [0, 0, 1280, 720],
+  "threshold": 0.7,
+  "score_scale": 1.0,
+  "backbone": "efficientnet_b0",
+  "bank_file": null,
+  "anomalib_version": null,
+  "classes": ["Broken-strands", "Mechanical-Deformation", "Deposit", "Scratch", "Spaced-strands"]
+}
