@@ -3,6 +3,9 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions are Git tags.
 
 ## [Unreleased]
+### Fixed
+- K18: the controller looked for the header GPIO on gpiochip 0 or 4. On the first real Pi it is gpiochip15, so no pin opened. `pi/controller/gpiochip.py` finds the RP1 chip; `verify.py` checks it; `setup.sh` unmasks the units before installing them.
+
 ### Added
 - K17 deploy: `tools/verify.py` health check, `tools/deploy_check.sh`, `docs/MIGRATION.md`. Not run on a Pi.
 - K16 Pi tools: detector benchmark, healthy-footage recorder, encoder and IMU calibration, round-trip and watchdog test. Run on a PC with mock hardware only.
