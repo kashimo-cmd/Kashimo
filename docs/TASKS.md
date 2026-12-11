@@ -22,7 +22,7 @@ Status is what `main` contains on 25 Nov 2026 (after PR #14). IN PROGRESS = done
 | K09 | Controller main loop | DONE (PC, mock HW) | `main.py`, `ws_server.py`, `telemetry.py`, `events.py`, tests, `docs/tasks/K09.md` | **NOT RUN** |
 | K11 | AI plug-in | DONE (PC, mock HW) | `pi/ai/`, `tests/test_ai.py`, `docs/tasks/K11.md` | **NOT RUN** |
 | K16 | Pi tools | DONE (PC, mock HW) | `tools/`, `tests/test_tools.py`, `docs/tasks/K16.md` | **NOT RUN** |
-| K17 | Deploy and verify | IN PROGRESS, not merged | `tools/verify.py` | waits for the 32 GB card |
+| K17 | Deploy and verify | DONE (PC) | `tools/verify.py`, `tools/deploy_check.sh`, `docs/MIGRATION.md`, `docs/tasks/K17.md` | **NOT RUN** |
 
 Order (design v4.2): done A and V, then C (K12-K15), then B (K04-K09), then D (K11, K16, K17).
 Update this table in the same pull request that finishes a task.
