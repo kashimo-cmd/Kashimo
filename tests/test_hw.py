@@ -141,7 +141,8 @@ def pi_hw(monkeypatch):
     gz = types.ModuleType("gpiozero")
     gz.AngularServo = gz.DigitalInputDevice = gz.DigitalOutputDevice = gz.PWMOutputDevice = FakeDev
     pins, lg = types.ModuleType("gpiozero.pins"), types.ModuleType("gpiozero.pins.lgpio")
-    lg.LGPIOFactory = lambda: None
+    lg.LGPIOFactory = lambda chip=None: None
+    monkeypatch.setenv("KASHIMO_GPIOCHIP", "15")
     sm = types.ModuleType("smbus2")
     sm.SMBus = FakeBus
     for name, mod in (("gpiozero", gz), ("gpiozero.pins", pins), ("gpiozero.pins.lgpio", lg), ("smbus2", sm)):

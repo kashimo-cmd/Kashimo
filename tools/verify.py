@@ -63,6 +63,16 @@ def check_frame(path: str = FRAME):
     return ("PASS" if age < 5 else "FAIL"), f"last frame {age:.1f} s old"
 
 
+def check_gpiochip():
+    try:
+        from pi.controller.gpiochip import find_rp1_chip
+
+        chip = find_rp1_chip()
+    except Exception as exc:
+        return "FAIL", f"cannot look for the GPIO chip ({exc})"
+    return ("PASS", f"header GPIO is gpiochip{chip}") if chip is not None else ("FAIL", "no RP1 gpiochip found")
+
+
 def check_i2c():
     try:
         from smbus2 import SMBus
@@ -140,7 +150,7 @@ def check_power():
 # name, function, needs a Pi
 CHECKS = (
     ("python", check_python, True), ("services", check_services, True), ("camera", check_camera, True),
-    ("video frames", check_frame, True), ("IMU (I2C)", check_i2c, True), ("GPIO libraries", check_gpio, True),
+    ("video frames", check_frame, True), ("GPIO chip", check_gpiochip, True), ("IMU (I2C)", check_i2c, True), ("GPIO libraries", check_gpio, True),
     ("disk space", check_disk, False), ("AI model", check_model, False), ("ports", check_ports, True),
     ("time sync", check_time, True), ("power", check_power, True),
 )

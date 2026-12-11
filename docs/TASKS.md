@@ -1,6 +1,6 @@
 # Task map
 
-Master list of tasks K00-K17. Details of each task: section 1 of [design.md](design.md). Per-task cards: `docs/tasks/`.
+Master list of tasks K00-K18. Details of each task: section 1 of [design.md](design.md). Per-task cards: `docs/tasks/`.
 Status is what `main` contains on 25 Nov 2026 (after PR #14). IN PROGRESS = done by the team in a branch or chat but not pushed or merged: files on `main` are still one-line stubs. Change the row to DONE only after the merge. "Real robot" means run on the physical Pi or robot.
 
 | ID | Task | Status | Evidence in repo | Real robot |
@@ -23,6 +23,7 @@ Status is what `main` contains on 25 Nov 2026 (after PR #14). IN PROGRESS = done
 | K11 | AI plug-in | DONE (PC, mock HW) | `pi/ai/`, `tests/test_ai.py`, `docs/tasks/K11.md` | **NOT RUN** |
 | K16 | Pi tools | DONE (PC, mock HW) | `tools/`, `tests/test_tools.py`, `docs/tasks/K16.md` | **NOT RUN** |
 | K17 | Deploy and verify | DONE (PC) | `tools/verify.py`, `tools/deploy_check.sh`, `docs/MIGRATION.md`, `docs/tasks/K17.md` | **NOT RUN** |
+| K18 | GPIO chip of the Pi 5 | DONE (PC) | `pi/controller/gpiochip.py`, `docs/tasks/K18.md` | found by a first run on a Pi; the fix is **NOT RUN** |
 
 Order (design v4.2): done A and V, then C (K12-K15), then B (K04-K09), then D (K11, K16, K17).
 Update this table in the same pull request that finishes a task.

@@ -59,6 +59,7 @@ for f in "$ROOT"/systemd/kashimo-*.service; do
   name="$(basename "$f")"
   echo "+ install $name"
   if [ "$DRY" -eq 0 ]; then
+    sudo systemctl unmask "$name" 2>/dev/null || true
     sed -e "s|@ROOT@|$ROOT|g" -e "s|@USER@|$RUN_USER|g" "$f" | sudo tee "/etc/systemd/system/$name" > /dev/null
   fi
 done
