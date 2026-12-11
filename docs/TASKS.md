@@ -21,7 +21,7 @@ Status is what `main` contains on 25 Nov 2026 (after PR #14). IN PROGRESS = done
 | K08 | IMU and position | DONE (PC, fake HW) | `imu.py`, `position.py`, tests, `docs/tasks/K08.md` | **NOT RUN** |
 | K09 | Controller main loop | DONE (PC, mock HW) | `main.py`, `ws_server.py`, `telemetry.py`, `events.py`, tests, `docs/tasks/K09.md` | **NOT RUN** |
 | K11 | AI plug-in | DONE (PC, mock HW) | `pi/ai/`, `tests/test_ai.py`, `docs/tasks/K11.md` | **NOT RUN** |
-| K16 | Pi tools | IN PROGRESS, not merged | `tools/bench_detector.py`, `calib_*.py`, `latency_test.py`, `record_normal.py` | no |
+| K16 | Pi tools | DONE (PC, mock HW) | `tools/`, `tests/test_tools.py`, `docs/tasks/K16.md` | **NOT RUN** |
 | K17 | Deploy and verify | IN PROGRESS, not merged | `tools/verify.py` | waits for the 32 GB card |
 
 Order (design v4.2): done A and V, then C (K12-K15), then B (K04-K09), then D (K11, K16, K17).
