@@ -5,9 +5,28 @@
 
   const absolute = (base, loc) => new URL(loc, base).href;
 
+  /* Stall rule. sample = a counter that grows while video arrives, or null when the browser gives none (then never stalled). */
+  function progress(prev, sample, now, stallMs) {
+    if (sample === null || sample !== prev.value) return { value: sample === null ? prev.value : sample, at: now, stalled: false };
+    return { value: prev.value, at: prev.at, stalled: now - prev.at > stallMs };
+  }
+
+  /* Frames decoded (else bytes received) from the peer connection. Firefox reports totalVideoFrames = 0 for a live stream, so it is not used. */
+  async function sampleStats(conn) {
+    try {
+      let out = null;
+      (await conn.getStats()).forEach((r) => {
+        if (r.type !== "inbound-rtp" || (r.kind || r.mediaType) !== "video") return;
+        if (typeof r.framesDecoded === "number") out = r.framesDecoded;
+        else if (typeof r.bytesReceived === "number") out = r.bytesReceived;
+      });
+      return out;
+    } catch (_) { return null; }
+  }
+
   /* o: mode "webrtc"|"mjpeg", whep, mjpeg, video, img, onState({state, text, tag}), state = connecting|live|retry|failed */
   function create(o) {
-    let stopped = true, pc = null, session = null, tries = 0, timer = 0, live = false, everLive = false, lastT = -1, lastAt = 0;
+    let stopped = true, pc = null, session = null, tries = 0, timer = 0, live = false, everLive = false, track = { value: -1, at: 0 };
     const say = (state, text, tag) => o.onState({ state, text, tag: tag || "" });
     const show = (el, on) => { if (on) el.removeAttribute("hidden"); else el.setAttribute("hidden", ""); };
 
@@ -77,12 +96,14 @@
       try { await whep(); } catch (e) { lost("No video: " + ((e && e.message) || "error")); }
     }
 
-    o.video.addEventListener("playing", () => { live = everLive = true; tries = 0; lastT = -1; lastAt = Date.now(); say("live", "", "WebRTC"); });
-    setInterval(() => {  // a frozen picture must not look live
-      if (!live) return;
-      const q = o.video.getVideoPlaybackQuality && o.video.getVideoPlaybackQuality();
-      const t = q ? q.totalVideoFrames : o.video.currentTime;  // currentTime keeps running on a MediaStream without frames
-      if (t !== lastT) { lastT = t; lastAt = Date.now(); } else if (Date.now() - lastAt > STALL_MS) lost("Video stalled");
+    o.video.addEventListener("playing", () => { live = everLive = true; tries = 0; track = { value: -1, at: Date.now() }; say("live", "", "WebRTC"); });
+    setInterval(async () => {  // a frozen picture must not look live
+      const conn = pc;
+      if (!live || !conn) return;
+      const r = progress(track, await sampleStats(conn), Date.now(), STALL_MS);
+      if (conn !== pc || !live) return;  // changed while waiting for the stats
+      track = r;
+      if (r.stalled) lost("Video stalled");
     }, 1000);
 
     return {
@@ -96,7 +117,7 @@
     };
   }
 
-  const api = { absolute, create };
+  const api = { absolute, create, progress, sampleStats };
   root.KashimoVideo = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
