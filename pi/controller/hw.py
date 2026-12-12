@@ -218,10 +218,10 @@ class HW:
         from gpiozero.pins.lgpio import LGPIOFactory
         import smbus2
 
-        from pi.controller.gpiochip import find_rp1_chip
+        from pi.controller.gpiochip import find_rp1_chip, make_factory
 
         chip = find_rp1_chip()  # the chip number of the header changes with the kernel
-        f = LGPIOFactory(chip=chip) if chip is not None else LGPIOFactory()
+        f = make_factory(LGPIOFactory, chip) if chip is not None else LGPIOFactory()
         self._en = DigitalOutputDevice(PINS["enable"], initial_value=False, pin_factory=f)  # low first
         self.enabled = False
         self._pwm = {n: PWMOutputDevice(PINS["motor"][n], initial_value=0, pin_factory=f) for n in PINS["motor"]}
