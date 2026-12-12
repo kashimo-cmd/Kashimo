@@ -10,6 +10,7 @@ class Detector:
     name = "base"
     threshold = 0.5
     last_class = ""  # classifier detectors set this in score()
+    last_box = None  # [x, y, w, h] as fractions of the frame, set by explain() when it can
 
     def load(self, model_dir: str) -> None:
         raise NotImplementedError

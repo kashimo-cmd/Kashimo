@@ -53,3 +53,6 @@ Rod up (R), drive with Z/S/Q/D, aim the head, photograph suspect spots (Enter). 
 | Page shows struck-through dashes | Server and fake Pi must run from the same repo folder. Ctrl+F5 |
 | No video | Start the server with `--video mjpeg` for the fake Pi. On the Pi: `tools/check_video.sh` |
 | Keys do nothing | Click the page once. Check the Pi is Connected and the latch is off |
+
+## AI box on the video (K21)
+After a defect alert a blue box with the class name and score shows on the video for up to 8 s. It is an approximate defect region from the classifier, not a detection model, and may be wrong. It disappears when the robot or head moves.

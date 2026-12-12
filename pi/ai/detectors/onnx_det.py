@@ -12,7 +12,8 @@ import numpy as np
 
 from pi.ai.detectors.base import Detector
 
-GRID = 4  # occlusion heatmap: GRID x GRID extra runs, only when an alert fires
+GRID = 6  # occlusion heatmap: GRID x GRID extra runs, only when an alert fires
+KEEP = 0.5  # tiles with at least this share of the biggest drop make the box [EST, tune on real pictures]
 KEYS = ("name", "input_size", "mean", "std", "roi", "threshold", "score_scale")
 
 
@@ -108,6 +109,11 @@ class OnnxDetector(Detector):
         full = self._tensor(part)
         base = self._probs(full)
         top = int(base.argmax())
+        self.last_box = None
+
+        def odds(p: np.ndarray) -> float:  # log-odds still moves when the probability is near 1
+            q = float(np.clip(p[top], 1e-12, 1 - 1e-12))
+            return float(np.log(q / (1 - q)))
         drop = np.zeros((GRID, GRID), np.float32)
         ys = np.linspace(0, full.shape[2], GRID + 1).astype(int)
         xs = np.linspace(0, full.shape[3], GRID + 1).astype(int)
@@ -115,8 +121,15 @@ class OnnxDetector(Detector):
             for j in range(GRID):
                 hidden = full.copy()
                 hidden[:, :, ys[i]:ys[i + 1], xs[j]:xs[j + 1]] = 0.0  # 0 = the mean colour
-                drop[i, j] = max(base[top] - self._probs(hidden)[top], 0.0)
+                drop[i, j] = max(odds(base) - odds(self._probs(hidden)), 0.0)
         out = np.zeros(frame_bgr.shape[:2], np.float32)
         if drop.max() > 0:
             out[y:y + h, x:x + w] = cv2.resize(drop / drop.max(), (w, h))
+            # box: the group of strong tiles that holds the strongest one, as fractions of the whole frame
+            _, groups = cv2.connectedComponents((drop >= KEEP * drop.max()).astype(np.uint8))
+            rows, cols = np.nonzero(groups == groups[np.unravel_index(drop.argmax(), drop.shape)])
+            fh, fw = frame_bgr.shape[:2]
+            left, right = x + cols.min() * w / GRID, x + (cols.max() + 1) * w / GRID
+            top_y, bottom = y + rows.min() * h / GRID, y + (rows.max() + 1) * h / GRID
+            self.last_box = [round(float(v), 4) for v in (left / fw, top_y / fh, (right - left) / fw, (bottom - top_y) / fh)]
         return np.clip(out, 0.0, 1.0)
