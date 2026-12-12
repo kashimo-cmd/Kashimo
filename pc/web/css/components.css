@@ -157,3 +157,10 @@ dialog#viewer::backdrop { background: var(--bg); opacity: .85; }
 /* capture panel: Photo and Screenshot side by side, Show file below */
 .cap-row { display: flex; gap: var(--s2); }
 .cap-row > button { flex: 1 1 0; min-width: 0; }
+
+/* K21: approximate defect region over the video */
+#ai-box { position: absolute; border: 2px solid #2f6bff; pointer-events: none; }
+#ai-box[hidden] { display: none; }
+#ai-box span { position: absolute; left: -2px; top: -2px; background: #2f6bff; color: #fff; padding: 0 6px; white-space: nowrap; }
+#ai-box[data-nobox] { border: 0; }
+#ai-box[data-nobox] span { left: 0; top: 0; }

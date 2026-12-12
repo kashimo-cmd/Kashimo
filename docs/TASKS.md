@@ -26,6 +26,7 @@ Status is what `main` contains on 25 Nov 2026 (after PR #14). IN PROGRESS = done
 | K18 | GPIO chip of the Pi 5 | DONE (PC) | `pi/controller/gpiochip.py`, `docs/tasks/K18.md` | found by a first run on a Pi; the fix is **NOT RUN** |
 | K19 | gpiozero ignores the chip number | DONE (PC) | `pi/controller/gpiochip.py`, `docs/tasks/K19.md` | found on the Pi; the fix is **NOT RUN** |
 | K20 | Dashboard video stall | DONE (PC) | `pc/web/js/whep.js`, `docs/tasks/K20.md` | found on the Pi; the fix is **NOT RUN** |
+| K21 | AI box on the video | DONE (PC) | `pc/web/js/aibox.js`, `pi/ai/detectors/onnx_det.py`, `docs/tasks/K21.md` | **NOT RUN** |
 
 Order (design v4.2): done A and V, then C (K12-K15), then B (K04-K09), then D (K11, K16, K17).
 Update this table in the same pull request that finishes a task.

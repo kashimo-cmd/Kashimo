@@ -95,6 +95,8 @@ class Worker:
         data = {"score": round(score, 4), "frame": frame_url, "heat": heat_url, "detector": self.det.name}
         if self.det.last_class:
             data["class"] = self.det.last_class
+        if self.det.last_box:
+            data["box"] = self.det.last_box
         self.call(f"{self.url}/internal/event", {"data": data})
         log.info("ALERT %s", data)
 
@@ -108,7 +110,10 @@ def check_image(det, path: str) -> dict:
     t0 = time.perf_counter()
     score, _ = det.score(frame)
     ms = (time.perf_counter() - t0) * 1000
-    return {"detector": det.name, "class": det.last_class, "score": round(score, 4), "threshold": det.threshold,
+    t0 = time.perf_counter()
+    det.explain(frame, np.zeros(frame.shape[:2], np.float32))
+    explain_ms = (time.perf_counter() - t0) * 1000
+    return {"box": det.last_box, "explain_ms": round(explain_ms, 1), "detector": det.name, "class": det.last_class, "score": round(score, 4), "threshold": det.threshold,
             "above_threshold": score > det.threshold, "ms": round(ms, 1)}
 
 

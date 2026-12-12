@@ -58,3 +58,6 @@ flowchart LR
 
 ## 5. Known limits
 See [design.md](design.md) section 10 (open questions) and 11 (suggestions). Main ones: position error expected about plus or minus 2 slabs [EST], Pi 5 CPU shared by video, AI and software PWM, water plus live cables is a safety question for ACTIA.
+
+## K21 alert box
+`ALERT_DEFECT.data.box` = `[x, y, w, h]`, fractions of the frame, optional. Set by the ONNX classifier occlusion test, drawn by `pc/web/js/aibox.js`.

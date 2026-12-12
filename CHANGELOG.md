@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions are Git tags.
 - K20: the dashboard read `totalVideoFrames`, which is always 0 in Firefox for a live stream, and closed a healthy video every ~6 s with "Video stalled". The stall rule now reads `framesDecoded` from `getStats()`. Not run in a browser against the Pi.
 
 ### Added
+- K21: after a defect alert the dashboard draws an approximate defect area and the class name over the live video. The area comes from an occlusion test of the classifier (6 x 6 tiles), not from a detection model. Not run on a Pi or in a browser.
 - K17 deploy: `tools/verify.py` health check, `tools/deploy_check.sh`, `docs/MIGRATION.md`. Not run on a Pi.
 - K16 Pi tools: detector benchmark, healthy-footage recorder, encoder and IMU calibration, round-trip and watchdog test. Run on a PC with mock hardware only.
 - K11 AI plug-in: dummy and ONNX detectors, skip gates, 3-in-a-row and cooldown rules, worker that posts ALERT_DEFECT, `--image` check, model card for the 5-class prototype classifier. Run on a PC only.
