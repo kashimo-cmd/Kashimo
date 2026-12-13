@@ -22,7 +22,7 @@ def sysfs(tmp_path):
     root.mkdir(parents=True)
     os.symlink(real, root / "pwmchip0")
     (real / "export").write_text("")
-    for ch in (0, 1):  # the kernel makes pwmN after the export; the test makes it at once
+    for ch in (0, 1, 3):  # the kernel makes pwmN after the export; the test makes it at once
         d = real / f"pwm{ch}"
         d.mkdir()
         for f in ("period", "duty_cycle", "enable"):
@@ -78,6 +78,16 @@ def test_close_disables_and_releases_pin(sysfs):
 def test_bad_pin_and_missing_chip(sysfs, tmp_path):
     root, _ = sysfs
     with pytest.raises(ValueError):
-        W.HwServo(19, str(root), Runner())
+        W.HwServo(18, str(root), Runner())
     with pytest.raises(OSError):
         W.HwServo(12, str(tmp_path / "nothing"), Runner())
+
+
+def test_rod_servo_gpio19_uses_channel_3_and_alt_a3(sysfs):
+    root, real = sysfs
+    run = Runner()
+    s = W.HwServo(19, str(root), run)
+    s.angle = 90
+    assert run.calls == [["pinctrl", "set", "19", "a3"]]
+    assert read(real, 3, "duty_cycle") == "1500000" and read(real, 3, "enable") == "1"
+    assert read(real, 0, "enable") == "0"
