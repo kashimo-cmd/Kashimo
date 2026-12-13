@@ -1,4 +1,5 @@
-"""K22: hardware PWM servo on Pi 5 GPIO 12 (channel 0) and 13 (channel 1), through sysfs. No extra package.
+"""K22/K23: hardware PWM servo on Pi 5 GPIO 12 (channel 0), 13 (channel 1) and 19 (channel 3), through sysfs.
+No extra package.
 
 Software PWM (gpiozero on lgpio) jitters when the CPU is busy. The RP1 PWM block makes the pulses in hardware.
 Same interface as gpiozero AngularServo for what hw.py uses: `.angle = deg` and `.close()`.
@@ -11,7 +12,8 @@ import time
 
 ROOT = "/sys/class/pwm"
 RP1_PWM = "1f00098000"  # the RP1 PWM block, see /sys/class/pwm/pwmchipN -> ...1f00098000.pwm
-CHANNEL = {12: 0, 13: 1}  # BCM pin -> PWM channel (pinctrl alt a0: PWM0_CHAN0 / PWM0_CHAN1)
+CHANNEL = {12: 0, 13: 1, 19: 3}  # BCM pin -> PWM channel
+ALT = {12: "a0", 13: "a0", 19: "a3"}  # pinctrl function: PWM0_CHAN0 / PWM0_CHAN1 / PWM0_CHAN3 (19: CHECK ON PI)
 PERIOD_NS = 20_000_000  # 50 Hz
 MIN_NS, MAX_NS = 500_000, 2_500_000  # 0.5-2.5 ms for 0-180 deg, as the gpiozero setup in hw.py
 
@@ -56,7 +58,7 @@ class HwServo:
             time.sleep(0.02)
         _write(os.path.join(self._dir, "period"), PERIOD_NS)
         _write(os.path.join(self._dir, "duty_cycle"), MIN_NS)
-        run(["pinctrl", "set", str(pin), "a0"], check=True, capture_output=True)  # pin to PWM function
+        run(["pinctrl", "set", str(pin), ALT[pin]], check=True, capture_output=True)  # pin to PWM function
 
     @staticmethod
     def duty_ns(angle: float) -> int:

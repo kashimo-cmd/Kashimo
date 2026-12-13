@@ -227,7 +227,7 @@ class HW:
         self.enabled = False
         self._pwm = {n: PWMOutputDevice(PINS["motor"][n], initial_value=0, pin_factory=f) for n in PINS["motor"]}
         self._led = DigitalOutputDevice(PINS["led"], initial_value=False, pin_factory=f)
-        # MG90S: 0.5-2.5 ms. Pan and tilt: hardware PWM (K22), else software PWM on lgpio. Fold: software.
+        # MG90S: 0.5-2.5 ms. All three servos: hardware PWM (K22, K23), else software PWM on lgpio.
         self._servo = {}
         for n, p in PINS["servo"].items():
             self._servo[n] = self._hw_servo(p) or AngularServo(
@@ -245,8 +245,8 @@ class HW:
         self._bus.write_byte_data(MPU_ADDR, 0x6B, 0)  # wake MPU6050, default +-2 g, +-250 deg/s
 
     @staticmethod
-    def _hw_servo(pin):  # K22 CHECK ON PI: hardware PWM on GPIO 12 and 13, None = use gpiozero software PWM
-        if pin not in (12, 13) or os.environ.get("KASHIMO_SERVO_HWPWM", "1") == "0":
+    def _hw_servo(pin):  # K22/K23 CHECK ON PI: hardware PWM on GPIO 12, 13 and 19, None = use gpiozero software PWM
+        if pin not in (12, 13, 19) or os.environ.get("KASHIMO_SERVO_HWPWM", "1") == "0":
             return None
         try:
             from pi.controller.hwpwm import HwServo
