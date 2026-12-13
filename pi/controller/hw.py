@@ -3,6 +3,7 @@ import atexit
 import os
 import re
 import subprocess
+import sys
 import time
 
 PINS = {
@@ -226,12 +227,12 @@ class HW:
         self.enabled = False
         self._pwm = {n: PWMOutputDevice(PINS["motor"][n], initial_value=0, pin_factory=f) for n in PINS["motor"]}
         self._led = DigitalOutputDevice(PINS["led"], initial_value=False, pin_factory=f)
-        # MG90S: 0.5-2.5 ms. Software PWM on lgpio, hardware PWM on 12/13 is to be checked on the Pi.
-        self._servo = {
-            n: AngularServo(p, initial_angle=None, min_angle=0, max_angle=180,
-                            min_pulse_width=0.0005, max_pulse_width=0.0025, pin_factory=f)
-            for n, p in PINS["servo"].items()
-        }
+        # MG90S: 0.5-2.5 ms. Pan and tilt: hardware PWM (K22), else software PWM on lgpio. Fold: software.
+        self._servo = {}
+        for n, p in PINS["servo"].items():
+            self._servo[n] = self._hw_servo(p) or AngularServo(
+                p, initial_angle=None, min_angle=0, max_angle=180,
+                min_pulse_width=0.0005, max_pulse_width=0.0025, pin_factory=f)
         self._trig = {n: DigitalOutputDevice(t, initial_value=False, pin_factory=f) for n, (t, _) in PINS["sonar"].items()}
         self._echo = {n: DigitalInputDevice(e, pin_factory=f) for n, (_, e) in PINS["sonar"].items()}
         self._enc_count = {"left": 0, "right": 0}
@@ -242,6 +243,18 @@ class HW:
             self._enc[side] = d
         self._bus = smbus2.SMBus(1)
         self._bus.write_byte_data(MPU_ADDR, 0x6B, 0)  # wake MPU6050, default +-2 g, +-250 deg/s
+
+    @staticmethod
+    def _hw_servo(pin):  # K22 CHECK ON PI: hardware PWM on GPIO 12 and 13, None = use gpiozero software PWM
+        if pin not in (12, 13) or os.environ.get("KASHIMO_SERVO_HWPWM", "1") == "0":
+            return None
+        try:
+            from pi.controller.hwpwm import HwServo
+
+            return HwServo(pin)
+        except Exception as e:
+            print(f"[hw] hardware PWM on GPIO {pin} not available ({e}), using software PWM", file=sys.stderr)
+            return None
 
     def _pulse_pi(self, sensor):  # CHECK ON PI
         trig, echo = self._trig[sensor], self._echo[sensor]
