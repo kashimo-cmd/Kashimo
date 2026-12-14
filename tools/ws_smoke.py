@@ -31,7 +31,7 @@ async def run(url, seconds, fwd, turn):
         while True:
             now = time.monotonic()
             if driving_from is None and tel is not None and tel.imu != "CALIBRATING":
-                driving_from = now  # IMU ready: start the timed drive
+                driving_from, first = now, tel  # IMU ready: start the timed drive from this resting position
             if driving_from is not None and now - driving_from > seconds:
                 break
             if driving_from is None and now - start > 10:
@@ -45,7 +45,6 @@ async def run(url, seconds, fwd, turn):
                     msg = P.decode(await asyncio.wait_for(ws.recv(), left))
                     if isinstance(msg, P.Telemetry):
                         tel = msg
-                        first = first if first is not None and driving_from else (msg if driving_from else None)
                         last = msg
                         if now - shown >= 0.5:
                             shown = now
