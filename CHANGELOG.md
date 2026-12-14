@@ -9,7 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions are Git tags.
 - K20: the dashboard read `totalVideoFrames`, which is always 0 in Firefox for a live stream, and closed a healthy video every ~6 s with "Video stalled". The stall rule now reads `framesDecoded` from `getStats()`. Not run in a browser against the Pi.
 
 ### Added
-- K24: drive settings `pwm_min`, `kick_pwm`, `kick_s` for the ungeared RS-895 motors: low cruise duty with a short start kick. Off unless set. Not run on a Pi.
+- K24: drive settings `pwm_min`, `kick_pwm`, `kick_s`, `trim_left`, `trim_right` for the ungeared RS-895 motors: low cruise duty with a short start kick. Off unless set. Not run on a Pi.
 - K22: pan and tilt servos use the RP1 hardware PWM (`pi/controller/hwpwm.py`) with a fallback to gpiozero software PWM. Not run on a Pi.
 - K23: the rod servo (GPIO 19) uses the RP1 hardware PWM too (channel 3), with the same software fallback. Not run on a Pi.
 - K21: after a defect alert the dashboard draws an approximate defect area and the class name over the live video. The area comes from an occlusion test of the classifier (6 x 6 tiles), not from a detection model. Not run on a Pi or in a browser.

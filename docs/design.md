@@ -258,7 +258,7 @@ kashimo/
 ### 4.2 `config/config.yaml` keys
 ```
 pi_ip, ws_port 8765, hw_mode mock|pi, video {mode webrtc|mjpeg, whep_url, rtsp_url, mjpeg_url, w 1280, h 720, fps 15, kbps 2500},
-rec_cap_gb 8, drive {pwm_at_speed, inner_ratio 0.4, ramp_s 0.3, pwm_min, kick_pwm, kick_s (K24)},
+rec_cap_gb 8, drive {pwm_at_speed, inner_ratio 0.4, ramp_s 0.3, pwm_min, kick_pwm, kick_s, trim_left, trim_right (K24)},
 odo {track_circumference_m, counts_per_rev 20, cal_factor 1.0},
 imu {snap off, snap_window_deg 25, snap_straight_m 1.0},
 ai {detector dummy|onnx, model_dir model, fps 2, threads 2, nice 10, roi [x,y,w,h], pose_gate_deg null, consecutive 3, cooldown_s 5},

@@ -99,7 +99,24 @@ def test_from_config_reads_the_new_keys():
     assert (d.pwm_min, d.kick_pwm, d.kick_s) == (0.12, 0.45, 0.25)
 
 
-@pytest.mark.parametrize("bad", [{"pwm_min": 0.3}, {"pwm_min": -0.1}, {"kick_pwm": 1.5}, {"kick_s": -1}])
+@pytest.mark.parametrize("bad", [{"pwm_min": 0.3}, {"pwm_min": -0.1}, {"kick_pwm": 1.5}, {"kick_s": -1},
+                                 {"trim_right": 0}, {"trim_left": 1.2}])
 def test_bad_values_are_refused(bad):
     with pytest.raises(ValueError):
         make(**bad)
+
+
+def test_trim_scales_one_motor_in_cruise_kick_and_reverse():
+    d, hw = make(kick_pwm=0.5, kick_s=0.1, trim_right=0.5)
+    run(d, 1, fwd=1)
+    assert hw.out == (0.5, 0.25)  # kick, right at half
+    run(d, 5, fwd=1)
+    assert approx(hw.out[0], 0.2) and approx(hw.out[1], 0.1)
+    run(d, 20, fwd=-1)
+    assert approx(hw.out[0], -0.2) and approx(hw.out[1], -0.1)
+
+
+def test_trim_defaults_to_full_and_is_read_from_config():
+    assert make()[0].trim == (1.0, 1.0)
+    d = Drive.from_config(FakeHW(), {"drive": {"pwm_at_speed": 0.2, "trim_right": 0.5}})
+    assert d.trim == (1.0, 0.5)

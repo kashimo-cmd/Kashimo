@@ -47,7 +47,7 @@ class Drive:
 
     def __init__(self, hw, pwm_at_speed: float = DEFAULT_PWM_AT_SPEED, inner_ratio: float = INNER_RATIO,
                  ramp_s: float = RAMP_S, sensors=None, pwm_min: float = 0.0, kick_pwm: float = 0.0,
-                 kick_s: float = KICK_S):
+                 kick_s: float = KICK_S, trim_left: float = 1.0, trim_right: float = 1.0):
         if not 0 < pwm_at_speed <= 1:
             raise ValueError(f"drive.pwm_at_speed must be in (0, 1], got {pwm_at_speed!r}")
         if not 0 <= inner_ratio <= 1:
@@ -60,7 +60,11 @@ class Drive:
             raise ValueError(f"drive.kick_pwm must be in [0, 1], got {kick_pwm!r}")
         if kick_s < 0:
             raise ValueError(f"drive.kick_s must be >= 0, got {kick_s!r}")
+        for k, v in (("trim_left", trim_left), ("trim_right", trim_right)):
+            if not 0 < v <= 1:
+                raise ValueError(f"drive.{k} must be in (0, 1], got {v!r}")
         self.hw, self.sensors = hw, sensors
+        self.trim = (float(trim_left), float(trim_right))  # K24: per-motor scale, the motors differ in speed
         self.pwm_min, self.kick_pwm, self.kick_s = float(pwm_min), float(kick_pwm), float(kick_s)
         self._kick = [0.0, 0.0]  # seconds of kick left per track
         self._out = (0.0, 0.0)
@@ -79,7 +83,7 @@ class Drive:
         pick = lambda k, default: default if d.get(k) is None else d[k]
         return cls(hw, pick("pwm_at_speed", DEFAULT_PWM_AT_SPEED), pick("inner_ratio", INNER_RATIO),
                    pick("ramp_s", RAMP_S), sensors, pick("pwm_min", 0.0), pick("kick_pwm", 0.0),
-                   pick("kick_s", KICK_S))
+                   pick("kick_s", KICK_S), pick("trim_left", 1.0), pick("trim_right", 1.0))
 
     @property
     def applied(self) -> tuple[float, float]:
@@ -150,6 +154,7 @@ class Drive:
                     self._kick[i] = 0.0
             kicking = self._kick[i] > EPS and abs(new[i]) > EPS
             out[i] = (1 if new[i] > 0 else -1) * max(self.kick_pwm, abs(new[i])) if kicking else new[i]
+            out[i] *= self.trim[i]
             self._kick[i] = max(self._kick[i] - max(dt, 0.0), 0.0)
         self._apply(*out, logical=tuple(new))
         return self.refusal

@@ -47,7 +47,7 @@ def test_config_loads_with_contract_keys():
     top = {"pi_ip", "ws_port", "hw_mode", "video", "rec_cap_gb", "drive", "odo", "imu", "ai", "gallery", "slabs_file"}
     assert top <= set(cfg)
     assert set(cfg["video"]) == {"mode", "whep_url", "rtsp_url", "mjpeg_url", "w", "h", "fps", "kbps"}
-    assert set(cfg["drive"]) == {"pwm_at_speed", "inner_ratio", "ramp_s", "pwm_min", "kick_pwm", "kick_s"}  # K24 added 3
+    assert set(cfg["drive"]) == {"pwm_at_speed", "inner_ratio", "ramp_s", "pwm_min", "kick_pwm", "kick_s", "trim_left", "trim_right"}  # K24 added 5
     assert set(cfg["odo"]) == {"track_circumference_m", "counts_per_rev", "cal_factor"}
     assert set(cfg["imu"]) == {"snap", "snap_window_deg", "snap_straight_m"}
     assert set(cfg["ai"]) == {"detector", "model_dir", "fps", "threads", "nice", "roi", "pose_gate_deg", "consecutive", "cooldown_s"}

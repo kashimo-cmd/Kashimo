@@ -18,6 +18,8 @@ drive:
   pwm_min: 0.06  # K24: lowest non-zero track duty. CHECK ON PI
   kick_pwm: 0.2  # K24: duty for kick_s when a track starts (0 = off). CHECK ON PI
   kick_s: 0.2
+  trim_left: 1.0  # K24: per-motor power scale (0-1]. CHECK ON PI
+  trim_right: 0.5  # K24: the right motor runs much faster at equal duty (Edris). CHECK ON PI
 odo:
   track_circumference_m: 0.15
   counts_per_rev: 20
