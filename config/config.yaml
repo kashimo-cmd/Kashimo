@@ -12,11 +12,11 @@ video:
   kbps: 2500
 rec_cap_gb: 8
 drive:
-  pwm_at_speed: 0.075  # K24: RS-895, no gearbox. Cruise duty. CHECK ON PI
+  pwm_at_speed: 0.025  # K24: RS-895, no gearbox. Cruise duty. CHECK ON PI
   inner_ratio: 0.4
   ramp_s: 0.3
-  pwm_min: 0.06  # K24: lowest non-zero track duty. CHECK ON PI
-  kick_pwm: 0.2  # K24: duty for kick_s when a track starts (0 = off). CHECK ON PI
+  pwm_min: 0.02  # K24: lowest non-zero track duty. CHECK ON PI
+  kick_pwm: 0.1  # K24: duty for kick_s when a track starts (0 = off). CHECK ON PI
   kick_s: 0.2
   trim_left: 1.0  # K24: per-motor power scale (0-1]. CHECK ON PI
   trim_right: 0.5  # K24: the right motor runs much faster at equal duty (Edris). CHECK ON PI
