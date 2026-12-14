@@ -29,6 +29,7 @@ Status is what `main` contains on 25 Nov 2026 (after PR #14). IN PROGRESS = done
 | K21 | AI box on the video | DONE (PC) | `pc/web/js/aibox.js`, `pi/ai/detectors/onnx_det.py`, `docs/tasks/K21.md` | **NOT RUN** |
 | K22 | Hardware PWM for pan and tilt | DONE (PC) | `pi/controller/hwpwm.py`, `pi/controller/hw.py`, `docs/tasks/K22.md` | a manual test on GPIO 12 held still; the controller change is **NOT RUN** |
 | K23 | Hardware PWM for the rod servo | DONE (PC) | `pi/controller/hwpwm.py`, `pi/controller/hw.py`, `docs/tasks/K23.md` | **NOT RUN** |
+| K24 | Slow drive for motors with no gearbox | DONE (PC) | `pi/controller/drive.py`, `docs/tasks/K24.md` | **NOT RUN** |
 
 Order (design v4.2): done A and V, then C (K12-K15), then B (K04-K09), then D (K11, K16, K17).
 Update this table in the same pull request that finishes a task.
