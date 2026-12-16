@@ -367,7 +367,7 @@ def test_post_defect_stores_queues_and_rejects_bad_data():
 
 def test_config_files_of_the_repo_load():
     c = M.Controller(HW("mock"), M.load_config(ROOT / "config" / "config.yaml"))
-    assert c.slabs.width == 0.5 and c.drive.pwm == 0.06 and (c.drive.pwm_min, c.drive.kick_pwm, c.drive.kick_s) == (0.05, 0.17, 0.3) and c.drive.trim == (1.0, 1.0) and c.pos.snap is False and c.sensors.m_per_count == pytest.approx(0.0075)
+    assert c.slabs.width == 0.5 and c.drive.pwm == 0.2 and (c.drive.pwm_min, c.drive.kick_pwm, c.drive.kick_s) == (0.05, 0.17, 0.3) and c.drive.trim == (1.0, 1.0) and c.pos.snap is False and c.sensors.m_per_count == pytest.approx(0.0075)
     with pytest.raises(ValueError):
         M.Controller(HW("mock"), {})  # odo.track_circumference_m is missing
 

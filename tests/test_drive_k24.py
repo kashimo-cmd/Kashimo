@@ -120,3 +120,25 @@ def test_trim_defaults_to_full_and_is_read_from_config():
     assert make()[0].trim == (1.0, 1.0)
     d = Drive.from_config(FakeHW(), {"drive": {"pwm_at_speed": 0.2, "trim_right": 0.5}})
     assert d.trim == (1.0, 0.5)
+
+
+def test_env_override_sets_the_cruise(monkeypatch):
+    from pi.controller.main import load_config
+    monkeypatch.setenv("KASHIMO_DRIVE_PWM", "0.5")
+    d = Drive.from_config(FakeHW(), load_config())
+    assert d.pwm == 0.5
+    monkeypatch.delenv("KASHIMO_DRIVE_PWM")
+    assert load_config()["drive"]["pwm_at_speed"] == 0.2
+
+
+def test_env_override_out_of_range_is_refused(monkeypatch):
+    from pi.controller.main import load_config
+    monkeypatch.setenv("KASHIMO_DRIVE_PWM", "1.5")
+    with pytest.raises(ValueError):
+        Drive.from_config(FakeHW(), load_config())
+
+
+def test_drive_speed_script_offers_20_and_50():
+    from pathlib import Path
+    s = (Path(__file__).resolve().parent.parent / "tools" / "drive_speed.sh").read_text()
+    assert "20) PWM=0.2" in s and "50) PWM=0.5" in s and "KASHIMO_DRIVE_PWM" in s
