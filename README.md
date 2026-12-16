@@ -5,7 +5,7 @@
 Tracked robot for safe inspection of live cable galleries (IEEE IAS Challenge TSYP14, partner ACTIA). A Raspberry Pi 5 drives, streams video and runs the AI. One operator works from a web dashboard on a PC.
 Problem: the gallery is 30+ m long, cables are live up to 380 V, and two or more technicians crawl in to search a fault (about 2 h, ACTIA estimate). Details: [docs/phase2](docs/phase2/README.md).
 
-**Status (10 Dec 2026):** PC software (protocol, fake Pi, server, dashboard to K15) the Pi controller K04-K09 the AI plug-in K11, the Pi tools K16 and the deploy check K17 are done and tested on a PC only. Nothing is run on the real Pi or robot, and there are no measured results yet. The AI box on the video (K21) is tested on a PC only. Hardware PWM for pan and tilt (K22) is tested on a PC only. The slow drive for ungeared motors (K24) and the video recovery (K25) are tested on a PC only. Per-task status: [docs/TASKS.md](docs/TASKS.md).
+**Status (16 Dec 2026):** the software runs on a real Raspberry Pi 5 on a test rig with temporary parts: drive, IMU, servos, live video that recovers from a camera replug, and the dashboard on the PC. Speed, position and defect detection are not measured yet: the final motors with encoders and the AI model are not on the robot. The AI runs on the Pi. Per-task status: [docs/TASKS.md](docs/TASKS.md).
 
 ## Docs
 [Index](docs/README.md) · [Design and contracts](docs/design.md) · [Architecture](docs/ARCHITECTURE.md) · [User manual](docs/USER_MANUAL.md) · [Testing](docs/TESTING.md) · [Hardware](hardware/README.md) · [Results](results/README.md) · [AI guide for assistants](docs/REPO_GUIDE_FOR_AI.md)
@@ -33,4 +33,5 @@ cd ~/kashimo && bash setup.sh
 
 ## Safety, contributing, license
 Live cables and water mean a shock risk: read section 8.5 of [docs/design.md](docs/design.md) before any robot test. Nothing is certified.
+Team: Edris Ayari, Mohamed Kchao, Ayhem Brini, Ahmed Romdhani, Yassine Younes, Malek Bouida, Aya Benabdallah, Mohamed Dhia Bechikh, Lina Ben Hadj Slama.
 [CONTRIBUTING.md](CONTRIBUTING.md) · [MIT license](LICENSE) · [CITATION.cff](CITATION.cff) · [CHANGELOG.md](CHANGELOG.md)

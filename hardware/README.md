@@ -12,8 +12,9 @@ Robot engineering data. **Nothing here has been built or measured yet** unless a
 ## Robot summary (design values, [design.md](../docs/design.md) 8.1)
 - Body 300 x 200 x 100 mm, under 3 kg, 3D-printed (PETG), tracks. Must pass a 0.5 m slab opening [CHECK].
 - Hinged rod (about 25 cm) with a 2-servo pan-tilt head, USB camera and white LED bar.
-- Raspberry Pi 5 4 GB with active cooler. 3 ultrasonic sensors, 2 encoders, MPU6050 IMU.
-- Open choice: motors with built-in encoders (design.md Q1, S4).
+- Raspberry Pi 5 4 GB with active cooler. 3 ultrasonic sensors, MPU6050 IMU.
+- Drive: 2 geared motors JGB37-520, 12 V, 110 rpm, with built-in Hall encoders, on 2 BTS7960 drivers. Target speed 0.25 m/s.
+- Light: 12 V white LED module switched by an IRLZ44N (logic-level MOSFET) on GPIO 18.
 
 ## Rules
 - Mark every value as measured or [EST]/[CALC]/[CHECK] as in design.md.

@@ -3,14 +3,17 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions are Git tags.
 
 ## [Unreleased]
+### Changed
+- K26: docs match the final design: JGB37-520 geared motors with Hall encoders, 12 V white LED module on an IRLZ44N, XL4015 and two LM2596 bucks, DC-rated switch. New `hardware/BOM.md` from the team parts list. The Pi does not count against the budget. README status and the task table say what ran on the Pi. Team names in README and CITATION.cff.
+
 ### Fixed
-- K25: after a camera replug ffmpeg could hang and the dashboard stayed on the MJPEG fallback. `pipeline.sh` kills ffmpeg when no frame came for 10 s; the dashboard goes back to WebRTC. Not run on a Pi.
+- K25: after a camera replug ffmpeg could hang and the dashboard stayed on the MJPEG fallback. `pipeline.sh` kills ffmpeg when no frame came for 10 s; the dashboard goes back to WebRTC. Run on the Pi: a real replug recovered in about 9 s.
 - K18: the controller looked for the header GPIO on gpiochip 0 or 4. On the first real Pi it is gpiochip15, so no pin opened. `pi/controller/gpiochip.py` finds the RP1 chip; `verify.py` checks it; `setup.sh` unmasks the units before installing them.
 - K19: gpiozero 2.0.1 ignores `chip=` and opens chip 0 (or 4). `make_factory` in `pi/controller/gpiochip.py` opens the chip we ask for. Not run on a Pi.
 - K20: the dashboard read `totalVideoFrames`, which is always 0 in Firefox for a live stream, and closed a healthy video every ~6 s with "Video stalled". The stall rule now reads `framesDecoded` from `getStats()`. Not run in a browser against the Pi.
 
 ### Added
-- K24: drive settings `pwm_min`, `kick_pwm`, `kick_s`, `trim_left`, `trim_right` for the ungeared RS-895 motors: low cruise duty with a short start kick. Off unless set. Not run on a Pi.
+- K24: drive settings `pwm_min`, `kick_pwm`, `kick_s`, `trim_left`, `trim_right` for the ungeared RS-895 motors: low cruise duty with a short start kick. Off unless set. `tools/drive_speed.sh 20|50` picks the cruise on the Pi. Run on the Pi with temporary motors; speed not measured.
 - K22: pan and tilt servos use the RP1 hardware PWM (`pi/controller/hwpwm.py`) with a fallback to gpiozero software PWM. Not run on a Pi.
 - K23: the rod servo (GPIO 19) uses the RP1 hardware PWM too (channel 3), with the same software fallback. Not run on a Pi.
 - K21: after a defect alert the dashboard draws an approximate defect area and the class name over the live video. The area comes from an occlusion test of the classifier (6 x 6 tiles), not from a detection model. Not run on a Pi or in a browser.

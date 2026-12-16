@@ -24,7 +24,7 @@ flowchart LR
 flowchart LR
   A[Operator at PC outside] --> B[Wireless link, router at slab opening]
   B --> C[Tracked robot with camera and light]
-  C --> D[AI flags possible defects, operator decides]
+  C --> D[AI on the Pi flags possible defects, operator decides]
   D --> E[Log with slab number, photos]
   E --> F[Lift only the faulty slab]
 ```

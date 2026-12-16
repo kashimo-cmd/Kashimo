@@ -171,7 +171,7 @@ What did not change: task IDs, one task = one prompt, section 0 rules 1-9, K01-K
 
 **Site [FIXED v4.1].** One gallery 30+ m long, 2+ m wide, 1.5 m deep, possible 90 degree turns, random floor bumps, dry floor in the normal state. It is closed by concrete slabs **50 cm wide (along the gallery) and as long as the gallery is wide (2+ m)**, laid side by side: 60+ slabs per 30 m [CALC]. Under them: electrical cables, live up to 380 V (EMI). Faults to find: **cuts, burns, water ingress** (wet cable, standing water, LED reflections).
 
-**Robot.** Small tracked robot, body 300 x 200 x 100 mm, under 3 kg, built from scratch (3D-printed), retractable handle inside the body [CHECK Q1]. The 50 cm slab hole is the size limit, not the gallery width. Hinged rod that folds flat, on it a 2-servo pan-tilt head carrying a USB camera and the white LED bar (they turn together). Raspberry Pi 5 4 GB is the only computer: it drives, streams video, records to SD and **runs the AI [NEW]**. Three ultrasonic sensors (front, left, right), two encoders, MPU6050. Battery. Wi-Fi to a router at the slab hole, PC wired to the router.
+**Robot.** Small tracked robot, body 300 x 200 x 100 mm, under 3 kg, built from scratch (3D-printed), retractable handle inside the body [CHECK Q1]. The 50 cm slab hole is the size limit, not the gallery width. Hinged rod that folds flat, on it a 2-servo pan-tilt head carrying a USB camera and the white LED bar (they turn together). Raspberry Pi 5 4 GB is the only computer: it drives, streams video, records to SD and **runs the AI [NEW]**. Three ultrasonic sensors (front, left, right), two encoders (built into the geared motors), MPU6050. Battery. Wi-Fi to a router at the slab hole, PC wired to the router.
 
 **Operation.** Manual, operator live at the PC. Nothing moves unless a key is held.
 
@@ -550,6 +550,7 @@ You act as a senior product designer and frontend engineer. The interface must l
 | Pivot | free in a 2 m wide gallery (the 50 cm corridor limit of v3 is gone). The limit is the 0.5 m hole: test with a cardboard dummy first |
 | Chassis | built from scratch, 3D-printed PETG, tracks (kit or printed). Sealed electronics box (8.5). Foil lining on the motor compartment, grounded at one point, Pi Wi-Fi corner outside it. Retractable handle inside the body |
 | Rod | rigid aluminium 8 mm, about 25 cm, hinged at the base, one 10 kg-cm metal-gear servo, stop blocks at both ends, 90 degrees at 30 deg/s. Torque 3 kg-cm needed [CALC][EST], 3x margin |
+| Drive | 2 geared motors JGB37-520, 12 V, 110 rpm, with built-in Hall encoders [DECIDED 16 Dec 2026]. 0.25 m/s at 110 rpm needs a drive sprocket of about 43 mm diameter [CALC] |
 | Head | 2 micro servos (MG90S) pan-tilt bracket, camera + LED bar fixed on it, 100 g or less together, slack loops for cables |
 | Handling | two low handles over the centre of gravity [CHECK a person can place it by hand at 1.5 m deep] |
 
@@ -557,11 +558,14 @@ You act as a senior product designer and frontend engineer. The interface must l
 ```
 3S LiPo (9.9-12.6 V) - XT60 - fuse 15 A - switch -+- BTS7960 L - motor L
  (low-voltage alarm on balance lead)              +- BTS7960 R - motor R
-                                                  +- LED bar via MOSFET (12 V, up the rod)
-                                                  +- Buck A 5.1 V >=5 A - Pi 5, BTS logic, HC-SR04 x3
-                                                  +- Buck B 5-6 V 5 A - servos only (+1000 uF)
+                                                  +- 12 V white LED module via IRLZ44N (up the rod)
+                                                  +- Buck A XL4015 5.1 V 5 A - Pi 5 only
+                                                  +- Buck B LM2596 5-6 V - 3 servos (+1000 uF)
+                                                  +- Buck C LM2596 5.0 V - HC-SR04 x3, BTS7960 logic
 ```
-- Star ground at the battery minus. Two bucks so servo and motor noise cannot reset the Pi.
+- Star ground at the battery minus. The Pi has its own buck so servo and motor noise cannot reset it.
+- The LM2596 gives about 2 A continuous. Three servos moving at once can pass that: check that Buck B stays above 4.8 V while all servos move [CHECK]. If it drops, give the rod servo its own supply.
+- The switch must be rated for DC, 15 A or more. A rocker rated only for 250 V AC can arc on 12 V DC [CHECK the rating of the part bought].
 - Pi 5 on a non-PD supply: set `PSU_MAX_CURRENT=5000` in the EEPROM [CHECK]. Libraries: gpiozero + lgpio (RPi.GPIO and pigpio do not work on Pi 5).
 - Safe state in hardware: all R_EN and L_EN tied to GPIO 24 with a 10 k pull-down. Pi crashed or booting = motors off.
 - 100 nF across each motor, ferrite on each motor pair, twisted motor wires, away from camera and signal. 16 AWG power, 22-24 AWG logic.
@@ -572,12 +576,12 @@ You act as a senior product designer and frontend engineer. The interface must l
 
 ### 8.3 Parts and budget (TND, with VAT)
 **Owned and used:** Pi 5 4 GB 507.00, USB camera 8MP 26.00, HC-SR04 x3 14.40 (invoice 2B Trading 2026-05083, 21/10/2026). Owned, not on the robot: PSU, 2 spare cameras, 1 spare HC-SR04, jumpers.
-**Bought from the Hardware sheet (234-242):** 2 motors 37GB-550 12 V 96, 2 BTS7960 40-48, 2 encoders HC-020K 28, SD card 38, LED bar 32. **SD card is now 32 GB** (was 128 GB; enough, see 5.3).
+**Final parts list [DECIDED 16 Dec 2026]:** [hardware/BOM.md](../hardware/BOM.md), from the team parts list: 2 geared motors JGB37-520 12 V 110 rpm with Hall encoders (they replace the 37GB-550 motors and the HC-020K encoders), 2 BTS7960, 12 V white LED module with an IRLZ44N, XL4015 and 2 LM2596 bucks, 32 GB SD card.
 **Missing parts [EST] (409-700):** chassis 0 (3D-printed, filament from the same source), 3S LiPo 60-90, charger 60-90 (skip if owned), LiPo alarm 5-8, Buck A 18-35, Buck B 10-18, 2 MG90S 24-30, pan-tilt bracket 8-15, rod 5-10, router 60-120 (borrow), Ethernet 5, Pi cooler 12-20, fuse + switch 8-15, connectors 8-12, passives 5-8, MOSFET 3-5, ferrites 6-10, perfboard 8-12, enclosure 15-30, hardware 10-15, fold servo 15-30, hinge 5-10, MPU6050 9-12.
-**Totals [CALC]:** owned items free = 593-842. Charger and router borrowed = 473-632, **fits 750**. Owned items counted = 1,140-1,389, impossible. Q2 decides. Motors and encoders are being re-chosen for the lighter body (S4), so these totals are provisional.
+**Totals [CALC]:** the Pi 5 is owned and does not count against the 750 TND (Q2, answered 16 Dec 2026). Charger and router borrowed = 473-632, **fits 750**. Prices of the final motors are not confirmed yet, so the totals stay provisional.
 
 ### 8.4 Sensors
-Front HC-SR04: stops forward at 30 cm, big dashboard number. Left, right: distance to each wall (about 1 m if centred), small numbers, lateral position. HC-020K x2: distance for the map. MPU6050: heading, standstill, tilt, bumps. **No rear sensor:** reverse is blind, go slowly (S12).
+Front HC-SR04: stops forward at 30 cm, big dashboard number. Left, right: distance to each wall (about 1 m if centred), small numbers, lateral position. Hall encoders of the two JGB37-520 motors: distance for the map (`odo.counts_per_rev` and `odo.track_circumference_m` must be set for these motors and calibrated with `tools/calib_encoders.py` [CHECK]). MPU6050: heading, standstill, tilt, bumps. **No rear sensor:** reverse is blind, go slowly (S12).
 
 ### 8.5 Water and electrical safety [NEW][CHECK with ACTIA]
 - Water can be present when a cable is faulty. Electronics box sealed to about IP54 [EST] (gasket, cable glands), camera and LED behind a window, connectors above the floor, body clearance above 2 cm of water [EST].
@@ -629,13 +633,13 @@ Front HC-SR04: stops forward at 30 cm, big dashboard number. Left, right: distan
 ---
 
 ## 10. QUESTIONS
-1. **Body:** this file now uses 300 x 200 x 100 mm, under 3 kg, built from scratch. Motors with built-in encoders are not chosen yet: send the model and I update 4.4, 8.2 and 8.3.
-2. Does the Pi 5 (507 TND) count against the 750 TND? If yes the budget cannot be met.
+1. **Body:** this file now uses 300 x 200 x 100 mm, under 3 kg, built from scratch. **Answered 16 Dec 2026:** motors JGB37-520 12 V 110 rpm with built-in Hall encoders (8.1, 8.3).
+2. Does the Pi 5 (507 TND) count against the 750 TND? **Answered 16 Dec 2026:** no, the Pi is owned.
 3. Where is the hole: end or middle of the gallery? Dead end? Any turns, how many?
 4. Where exactly are the cables across the 2 m width (floor, walls, trays, trench)? Fixes the driving line, rod height and camera angles (5.7).
 5. Are all slabs exactly 0.5 m wide? Thickness and weight? (`slabs.json` assumes a uniform 0.5 m.)
 6. Exact USB camera model: UVC, MJPEG 720p, focus type, lens angle?
-7. Is the LED bar strobe-only? If yes buy a plain 12 V white strip.
+7. Is the LED bar strobe-only? **Answered 16 Dec 2026:** the light is a plain 12 V white LED module switched by an IRLZ44N.
 8. Tracks: kit or printed? Track width and sprocket size for the 300 x 200 mm body?
 9. LiPo charger and router to borrow?
 10. Laptop and OS running the dashboard (screenshot tool, keyboard layout)?
@@ -651,7 +655,7 @@ Front HC-SR04: stops forward at 30 cm, big dashboard number. Left, right: distan
 | S1 | ESP32-S3 (owned) as motor, servo, encoder coprocessor over USB serial | Real-time PWM, survives a Pi or AI overload. Check poster R4 |
 | S2 | BH1750 beside the camera | Log light level (PatchCore needs constant light) |
 | S3 | ACS712 + ADS1115 current sensing | Stuck detection |
-| S4 | Motors with built-in Hall encoders | No disc on a track sprocket |
+| S4 | Motors with built-in Hall encoders (applied 16 Dec 2026: JGB37-520) | No disc on a track sprocket |
 | S5 | Lowering strap and light tether | Safer at 1.5 m, recover a stuck robot |
 | S6 | INA219 battery monitor with automatic stop | Protects the LiPo |
 | S7 | Log temperature and smoke (DHT11, MQ-2) | Impact report |
