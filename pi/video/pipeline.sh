@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # K10: camera -> ONE ffmpeg -> RTSP (MediaMTX) + 2 fps JPEG for the AI. Run from anywhere.
-# Usage: pipeline.sh [--test-source] [--dry-run]   env: CAM_DEV CAM_W CAM_H CAM_FPS KBPS FRAMES_DIR PUBLISH_URL
+# Usage: pipeline.sh [--test-source] [--dry-run]   env: CAM_DEV CAM_W CAM_H CAM_FPS KBPS FRAMES_DIR PUBLISH_URL STALE_S
+# K25 watchdog: if latest.jpg is older than STALE_S (default 10) s, ffmpeg is hung (e.g. camera unplugged): kill -9 it and restart.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -31,6 +32,7 @@ W="${CAM_W:-$(cfg video.w 1280)}"; H="${CAM_H:-$(cfg video.h 720)}"
 FPS="${CAM_FPS:-$(cfg video.fps 15)}"; KBPS="${KBPS:-$(cfg video.kbps 2500)}"
 PUBLISH_URL="${PUBLISH_URL:-rtsp://127.0.0.1:8554/cam}"
 FRAMES_DIR="${FRAMES_DIR:-/run/kashimo/frames}"
+STALE_S="${STALE_S:-10}"
 
 if [ -z "${CAM_DEV:-}" ]; then
   CAM_DEV="$(ls /dev/v4l/by-id/*video-index0 2>/dev/null | head -n1)"
@@ -76,9 +78,24 @@ fi
 bash "$HERE/prune.sh" --loop 30 &
 PRUNE=$!; FF=""
 trap 'kill $FF $PRUNE 2>/dev/null; exit 0' INT TERM
+stale() { # stale START_EPOCH: true when ffmpeg ran over STALE_S s and wrote no frame in the last STALE_S s
+  local now m
+  now=$(date +%s)
+  m=$(stat -c %Y "${CMD[${#CMD[@]}-1]}" 2>/dev/null || echo 0)
+  [ $((now - $1)) -gt "$STALE_S" ] && [ $((now - m)) -gt "$STALE_S" ]
+}
 while true; do
   "${CMD[@]}" & FF=$!
-  wait "$FF"; rc=$?
+  started=$(date +%s); rc=""
+  while kill -0 "$FF" 2>/dev/null; do
+    sleep 1 & wait $!
+    if stale "$started"; then
+      echo "[video] no frame for ${STALE_S} s: ffmpeg hung (camera unplugged?), killing it" >&2
+      kill -9 "$FF" 2>/dev/null; rc=killed
+      break
+    fi
+  done
+  [ -n "$rc" ] || { wait "$FF"; rc=$?; }  # a hung ffmpeg may not die at once: do not wait for it
   echo "[video] ffmpeg exited ($rc), restart in 2 s (camera busy? run: fuser -v $CAM_DEV)" >&2
   sleep 2 & wait $!
 done

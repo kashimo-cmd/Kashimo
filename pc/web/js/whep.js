@@ -5,6 +5,9 @@
 
   const absolute = (base, loc) => new URL(loc, base).href;
 
+  /* K25: what to retry after an MJPEG error. The fallback goes back to WebRTC (a real Pi has no MJPEG; the stream may be back). */
+  const afterMjpegError = (fallback) => (fallback ? "webrtc" : "mjpeg");
+
   /* Stall rule. sample = a counter that grows while video arrives, or null when the browser gives none (then never stalled). */
   function progress(prev, sample, now, stallMs) {
     if (sample === null || sample !== prev.value) return { value: sample === null ? prev.value : sample, at: now, stalled: false };
@@ -49,7 +52,9 @@
       o.img.onerror = () => {
         if (stopped) return;
         say("retry", "Video lost, retrying...", tag);
-        timer = setTimeout(() => mjpeg(fallback), RETRY_MS[Math.min(tries++, 2)]);
+        const wait = RETRY_MS[Math.min(tries++, 2)];
+        if (afterMjpegError(fallback) === "webrtc") { o.img.removeAttribute("src"); tries = 0; timer = setTimeout(attempt, wait); }
+        else timer = setTimeout(() => mjpeg(fallback), wait);
       };
       o.img.src = o.mjpeg + (o.mjpeg.includes("?") ? "&" : "?") + "t=" + Date.now();
     }
@@ -117,7 +122,7 @@
     };
   }
 
-  const api = { absolute, create, progress, sampleStats };
+  const api = { absolute, afterMjpegError, create, progress, sampleStats };
   root.KashimoVideo = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

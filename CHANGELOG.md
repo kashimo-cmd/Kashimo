@@ -4,6 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions are Git tags.
 
 ## [Unreleased]
 ### Fixed
+- K25: after a camera replug ffmpeg could hang and the dashboard stayed on the MJPEG fallback. `pipeline.sh` kills ffmpeg when no frame came for 10 s; the dashboard goes back to WebRTC. Not run on a Pi.
 - K18: the controller looked for the header GPIO on gpiochip 0 or 4. On the first real Pi it is gpiochip15, so no pin opened. `pi/controller/gpiochip.py` finds the RP1 chip; `verify.py` checks it; `setup.sh` unmasks the units before installing them.
 - K19: gpiozero 2.0.1 ignores `chip=` and opens chip 0 (or 4). `make_factory` in `pi/controller/gpiochip.py` opens the chip we ask for. Not run on a Pi.
 - K20: the dashboard read `totalVideoFrames`, which is always 0 in Firefox for a live stream, and closed a healthy video every ~6 s with "Video stalled". The stall rule now reads `framesDecoded` from `getStats()`. Not run in a browser against the Pi.

@@ -30,6 +30,7 @@ Status is what `main` contains on 25 Nov 2026 (after PR #14). IN PROGRESS = done
 | K22 | Hardware PWM for pan and tilt | DONE (PC) | `pi/controller/hwpwm.py`, `pi/controller/hw.py`, `docs/tasks/K22.md` | a manual test on GPIO 12 held still; the controller change is **NOT RUN** |
 | K23 | Hardware PWM for the rod servo | DONE (PC) | `pi/controller/hwpwm.py`, `pi/controller/hw.py`, `docs/tasks/K23.md` | **NOT RUN** |
 | K24 | Slow drive for motors with no gearbox | DONE (PC) | `pi/controller/drive.py`, `docs/tasks/K24.md` | **NOT RUN** |
+| K25 | Video comes back after a camera replug | DONE (PC) | `pi/video/pipeline.sh`, `pc/web/js/whep.js`, `docs/tasks/K25.md` | **NOT RUN** |
 
 Order (design v4.2): done A and V, then C (K12-K15), then B (K04-K09), then D (K11, K16, K17).
 Update this table in the same pull request that finishes a task.
