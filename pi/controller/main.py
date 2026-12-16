@@ -53,11 +53,14 @@ class MockRobot:
 
 
 def load_config(path=None) -> dict:
-    """config/config.yaml (or KASHIMO_CONFIG, or the given path) as a dict."""
+    """config/config.yaml (or KASHIMO_CONFIG, or the given path) as a dict. KASHIMO_DRIVE_PWM overrides drive.pwm_at_speed (K24)."""
     path = Path(path or os.environ.get("KASHIMO_CONFIG") or ROOT / "config" / "config.yaml")
     cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(cfg, dict):
         raise ValueError(f"{path}: expected a mapping at the top level")
+    pwm = os.environ.get("KASHIMO_DRIVE_PWM")  # set by tools/drive_speed.sh
+    if pwm:
+        cfg.setdefault("drive", {})["pwm_at_speed"] = float(pwm)  # Drive checks the range
     return cfg
 
 
