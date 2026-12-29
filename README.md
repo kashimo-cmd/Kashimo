@@ -2,35 +2,59 @@
 
 [![CI](https://github.com/kashimo-cmd/Kashimo/actions/workflows/ci.yml/badge.svg)](https://github.com/kashimo-cmd/Kashimo/actions/workflows/ci.yml)
 
-Tracked robot for safe inspection of live cable galleries (IEEE IAS Challenge TSYP14, partner ACTIA). A Raspberry Pi 5 drives, streams video and runs the AI. One operator works from a web dashboard on a PC.
-Problem: the gallery is 30+ m long, cables are live up to 380 V, and two or more technicians crawl in to search a fault (about 2 h, ACTIA estimate). Details: [docs/phase2](docs/phase2/README.md).
+Kashimo is a tracked inspection-robot project for the ACTIA cable-gallery challenge (IEEE IAS Challenge TSYP14). The Raspberry Pi 5 is the intended robot-side computer; an operator uses a browser dashboard on a PC.
 
-**Status (10 Dec 2026):** PC software (protocol, fake Pi, server, dashboard to K15) the Pi controller K04-K09 the AI plug-in K11, the Pi tools K16 and the deploy check K17 are done and tested on a PC only. Nothing is run on the real Pi or robot, and there are no measured results yet. The AI box on the video (K21) is tested on a PC only. Hardware PWM for pan and tilt (K22) is tested on a PC only. Per-task status: [docs/TASKS.md](docs/TASKS.md).
+The project has two parts: **robot software** (Pi controller, sensors, video and AI) and **operator software** (PC server and browser dashboard). You can explore and test the PC side without a robot by using the fake Pi.
 
-## Docs
-[Index](docs/README.md) · [Design and contracts](docs/design.md) · [Architecture](docs/ARCHITECTURE.md) · [User manual](docs/USER_MANUAL.md) · [Testing](docs/TESTING.md) · [Hardware](hardware/README.md) · [Results](results/README.md) · [AI guide for assistants](docs/REPO_GUIDE_FOR_AI.md)
+**Repository status:** K00–K23 are present on `main`. Most software validation is on a PC with mock hardware or the fake Pi. A few Pi-side investigations have been performed, but do not treat the whole robot as validated. See [the task map](docs/TASKS.md) and [testing rules](docs/TESTING.md) for exact evidence.
 
-## Run in mock mode (PC, no robot)
-Python 3.11 or newer.
-```
-python -m venv venv
-venv\Scripts\activate        (Linux/macOS: source venv/bin/activate)
-pip install -r requirements-pc.txt
+## Start here
+
+- New to the repository? Follow [Getting started](docs/GETTING_STARTED.md).
+- Want to understand how the robot and dashboard fit together? Read [Architecture](docs/ARCHITECTURE.md).
+- Want to operate the dashboard? Read the [operator manual](docs/USER_MANUAL.md).
+- Want exact implementation and test status? Read [the task map](docs/TASKS.md).
+
+## Run the PC demo (no robot)
+
+Python 3.11 or newer is required. From the repository root:
+
+```bash
+python -m venv .venv
+# Windows CMD:
+.venv\Scripts\activate
+# Linux/macOS:
+# source .venv/bin/activate
+python -m pip install -r requirements-pc.txt
 python -m pytest
 ```
-Terminal 1: `python tools/fake_pi.py --no-webcam`. Terminal 2: `python -m pc.server.app --video mjpeg`. Browser: http://127.0.0.1:8080. Code reads `HW_MODE=mock`.
 
-## Run on the Pi
-Raspberry Pi OS Lite 64-bit **Bookworm** (Python 3.11): in Imager choose Raspberry Pi OS (other), Legacy 64-bit Lite. `setup.sh` refuses Trixie.
+Start the fake robot and the PC server in two separate terminals:
+
+```bash
+python tools/fake_pi.py --no-webcam
+python -m pc.server.app --video mjpeg
 ```
-git clone https://github.com/kashimo-cmd/Kashimo.git ~/kashimo
-cd ~/kashimo && bash setup.sh
-```
-`model/` is not in Git: copy it with `scp`. First boot: [docs/PI_FIRST_BOOT.md](docs/PI_FIRST_BOOT.md).
 
-## Layout
-`common/` `pi/` `pc/` `config/` `tools/` `tests/` `systemd/` code · `hardware/` `simulation/` `results/` `media/` `ai/` `docs/` evidence and documentation.
+Open http://127.0.0.1:8080. The fake Pi supplies simulated telemetry and control responses; it is not a physical robot test.
 
-## Safety, contributing, license
-Live cables and water mean a shock risk: read section 8.5 of [docs/design.md](docs/design.md) before any robot test. Nothing is certified.
-[CONTRIBUTING.md](CONTRIBUTING.md) · [MIT license](LICENSE) · [CITATION.cff](CITATION.cff) · [CHANGELOG.md](CHANGELOG.md)
+## Repository map
+
+| Path | What belongs here |
+|---|---|
+| `common/` | Shared protocol messages and constants |
+| `pi/controller/` | Robot control, sensors, drive, head, rod and position |
+| `pi/video/`, `pi/ai/` | Camera pipeline and on-Pi AI worker |
+| `pc/server/`, `pc/web/` | PC API/WebSocket server and browser dashboard |
+| `tools/`, `tests/` | Developer utilities, fake Pi and automated tests |
+| `config/`, `systemd/` | Runtime configuration and Linux services |
+| `hardware/`, `simulation/` | Hardware documentation and simulation files |
+| `docs/`, `results/`, `ai/`, `media/` | Guides, evidence, AI notes and project media |
+
+## Raspberry Pi setup and safety
+
+Pi setup is separate from the PC demo. Start with [Pi first boot](docs/PI_FIRST_BOOT.md), then read [the deployment guide](docs/MIGRATION.md) before running setup. Do not assume a feature is validated on hardware just because its PC tests pass.
+
+This is a prototype, not a certified safety system. Read the safety section in [the design document](docs/design.md#85-safety) before any physical test. Never treat the software STOP latch as a safety-rated emergency stop.
+
+[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Changelog](CHANGELOG.md) · [Citation](CITATION.cff)
