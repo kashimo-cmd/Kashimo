@@ -1,18 +1,25 @@
 # Documentation index
 
+Read these in order if you are new to the repository:
+
+1. [Getting started](GETTING_STARTED.md) — install dependencies, run the fake robot and dashboard, and find the main code.
+2. [Architecture](ARCHITECTURE.md) — understand the PC, Pi, video and AI components and how data moves between them.
+3. [Task map](TASKS.md) — see which task implemented each part and where its code and tests live.
+4. [Testing and validation](TESTING.md) — understand what PC tests prove and what requires real hardware.
+
+Reference documents:
+
 | File | Purpose |
 |---|---|
-| [design.md](design.md) | Single source of truth: tasks, frozen contracts, behaviour, hardware, tests, open questions |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | How the system fits together |
-| [USER_MANUAL.md](USER_MANUAL.md) | Operator manual (draft) |
-| [TASKS.md](TASKS.md) | Task map with real status |
-| [TESTING.md](TESTING.md) | Evidence levels, test plan, targets |
-| [IMPACT.md](IMPACT.md) | Impact targets and baseline (not measured) |
-| [PI_FIRST_BOOT.md](PI_FIRST_BOOT.md) | Pi first boot steps |
-| [phase1/](phase1/) | Phase 1 poster (pptx, pdf) |
-| [phase2/](phase2/README.md) | AS-IS, TO-BE, state of the art, alternatives |
-| [report/](report/README.md), [presentation/](presentation/README.md) | Phase 2 report and slides |
-| [tasks/](tasks/) | One card per finished task |
-| [REPO_GUIDE_FOR_AI.md](REPO_GUIDE_FOR_AI.md) | Guide for an AI assistant |
+| [design.md](design.md) | Original design plan, protocol contracts, hardware assumptions and test plan |
+| [USER_MANUAL.md](USER_MANUAL.md) | Dashboard controls, screen meanings and troubleshooting |
+| [PI_FIRST_BOOT.md](PI_FIRST_BOOT.md) | Initial Raspberry Pi setup and probe |
+| [MIGRATION.md](MIGRATION.md) | Pi deployment and migration checks |
+| [IMPACT.md](IMPACT.md) | Project impact targets and baseline |
+| [phase1/](phase1/) | Phase 1 poster |
+| [phase2/](phase2/README.md) | Problem context, alternatives and state of the art |
+| [report/](report/README.md), [presentation/](presentation/README.md) | Phase 2 report and presentation |
+| [tasks/](tasks/) | Implementation notes and test records for individual tasks |
+| [REPO_GUIDE_FOR_AI.md](REPO_GUIDE_FOR_AI.md) | Repository-specific instructions for AI coding assistants |
 
-The root README is limited to 40 lines by a test. Status tables, layout details and run notes belong here and in [TASKS.md](TASKS.md).
+**Which document should I trust?** The source code shows what is implemented. Task cards record what was done and tested for each task. [TESTING.md](TESTING.md) defines evidence levels. [design.md](design.md) records the intended contracts and design assumptions; it is not proof that a feature has been built or measured.
